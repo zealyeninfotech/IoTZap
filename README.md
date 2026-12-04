@@ -132,6 +132,11 @@ IoTZap.sendText("28.4,65,1");   IoTZap.sendRaw("temp", "28.4");
 - PubSubClient publishes with QoS 0 and a 1024 byte buffer (`IoTZap.setBufferSize()` before `begin()`).
 - ESP8266 + TLS + AES needs a lot of RAM; keep those sketches small. ESP-01 modules cannot run the analog examples (no ADC pin).
 
+## Changelog
+
+- **1.0.1** - New `IoTZapMinify.h`, a very simple way to send and receive (5 lines, no callbacks), and the `Minify_Basic` and `Minify_Send_Receive` examples for every board.
+- **1.0.0** - First release: `IoTZap.h` with WiFi, MQTT, TLS, AES-256-GCM, all data and command formats, and examples for every widget on ESP32, ESP32 Mini, ESP32-S3, ESP32-C3, ESP8266 NodeMCU, ESP8266 D1 Mini and ESP-01.
+
 ## License
 
 MIT. See `LICENSE`.
