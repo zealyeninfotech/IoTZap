@@ -25,6 +25,50 @@ void loop() {
 }
 ```
 
+## The simple version: IoTZapMinify (new in 1.0.1)
+
+New to Arduino? Use `IoTZapMinify.h`. It only does the basics: connect, **send** and **receive**. No callbacks, no JSON code.
+
+```cpp
+#include <IoTZapMinify.h>
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(LED_BUILTIN, OUTPUT);
+
+  wifi("YOUR_WIFI_SSID", "YOUR_WIFI_PASSWORD");
+  iotzap.mqtt("broker.emqx.io", "1883");
+  iotzap.connect("iz/YOUR_USER_ID/YOUR_PROJECT_ID");      // copy from the app: Device setup info
+}
+
+void loop() {
+  iotzap.loop();                                          // keeps MQTT alive and checks for new messages
+
+  String message = iotzap.onMessage();                    // what the app just sent, e.g. {"led":1}
+  if (message != "") Serial.println(message);
+
+  if (iotzap.onMessageEquals("{\"led\":1}")) {            // exact match (spaces are ignored)
+    digitalWrite(LED_BUILTIN, HIGH);
+    iotzap.send("{\"led\":1}");                           // tell the app the new state
+  }
+}
+```
+
+| Call | What it does |
+|---|---|
+| `wifi(ssid, password)` | Connects to WiFi (waits up to 30 s, reconnects by itself later) |
+| `iotzap.mqtt(host, "1883")` | Broker address and port (optional 3rd and 4th argument: user name and password) |
+| `iotzap.connect(prefix)` | Connects to the broker. The prefix is the one from the app's *Device setup info* |
+| `iotzap.loop()` | First line of `loop()`. Keeps everything alive and receives messages |
+| `iotzap.onMessage()` | The message the app sent in this pass (a `String`), otherwise `""` |
+| `iotzap.onMessageEquals("{\"led\":1}")` | `true` when the message is exactly that text |
+| `iotzap.send("{\"led\":1}")` | Sends the text to the app as it is |
+| `iotzap.send("temp", 28.4)` | Shortcut for `send("{\"temp\":28.4}")` (also works with text: `send("status", "online")`) |
+
+Examples: *File > Examples > IoTZap > &lt;your board&gt; > &lt;Board&gt;_Minify_Basic* (LED switch) and *&lt;Board&gt;_Minify_Send_Receive* (LED switch plus a number sent every 5 seconds).
+The simple version has no TLS, no encryption, no slider / colour values and no per-widget handlers. When you need those, switch to the full `IoTZap.h` below.
+Use one of the two headers in a sketch, not both.
+
 ## Supported boards
 
 | Chip | Boards |
@@ -41,6 +85,7 @@ Needs the **esp32 (Espressif) core 3.x** and/or the **esp8266 core 3.x**, plus t
 *File > Examples > IoTZap* has one folder per board (`ESP32`, `ESP32_C3`, `ESP01`, `ESP8266_D1Mini`, ...). Each holds the same set of sketches, with the
 pins of that board in `const int ... = ...;` lines at the top:
 
+- `<Board>_Minify_Basic` and `<Board>_Minify_Send_Receive` - the **simple version** (`IoTZapMinify.h`, see below), best for beginners
 - `<Board>_Basic_LED` - control the on-board LED from the app
 - `<Board>_Widget_*` - one sketch per widget: Switch, PushButton, Slider, Knob, Stepper, Selector, ColorPicker, DirectionPad, TextBox, Value_DHT22, LED, Gauge, Speedometer, DonutGauge, ProgressBar, Tank, Thermometer, Battery, ValueTrend, MinMaxAverage
 - `<Board>_Chart_*` - Line, Line_XvsY, Area, Bar, MultiLine, Pie, Pie_Readings
